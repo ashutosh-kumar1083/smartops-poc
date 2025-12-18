@@ -1,0 +1,42 @@
+apiVersion: v1
+data:
+  datasource.yaml: |-
+    apiVersion: 1
+    datasources:
+    - name: "Prometheus"
+      type: prometheus
+      uid: prometheus
+      url: http://prometheus-kube-prometheus-prometheus.monitoring:9090/
+      access: proxy
+      isDefault: false
+      jsonData:
+        httpMethod: POST
+        timeInterval: 30s
+    - name: "Alertmanager"
+      type: alertmanager
+      uid: alertmanager
+      url: http://prometheus-kube-prometheus-alertmanager.monitoring:9093/
+      access: proxy
+      jsonData:
+        handleGrafanaManagedAlerts: false
+        implementation: prometheus
+kind: ConfigMap
+metadata:
+  annotations:
+    meta.helm.sh/release-name: prometheus
+    meta.helm.sh/release-namespace: monitoring
+  creationTimestamp: "2025-12-15T03:04:11Z"
+  labels:
+    app: kube-prometheus-stack-grafana
+    app.kubernetes.io/instance: prometheus
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/part-of: kube-prometheus-stack
+    app.kubernetes.io/version: 80.4.1
+    chart: kube-prometheus-stack-80.4.1
+    grafana_datasource: "1"
+    heritage: Helm
+    release: prometheus
+  name: prometheus-kube-prometheus-grafana-datasource
+  namespace: monitoring
+  resourceVersion: "6876"
+  uid: 729aa1d9-4128-4789-b8ad-c494654e996f

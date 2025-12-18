@@ -1,0 +1,54 @@
+# Prometheus Configuration
+prometheus:
+  prometheusSpec:
+    retention: 1h
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          resources:
+            requests:
+              storage: 5Gi
+    # Scrape kubernetes API server
+    serviceMonitorSelector: {}
+    serviceMonitorNamespaceSelector: {}
+
+# Grafana Configuration
+grafana:
+  adminPassword: admin123
+  persistence:
+    enabled: false
+  datasources:
+    datasources.yaml:
+      apiVersion: 1
+      datasources:
+      - name: Prometheus
+        type: prometheus
+        url: http://prometheus-kube-prom-prometheus:9090
+        isDefault: true
+
+# Alertmanager Configuration
+alertmanager:
+  enabled: true
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      receiver: 'null'
+      group_by: ['alertname', 'cluster', 'service']
+      group_wait: 10s
+      group_interval: 30s
+      repeat_interval: 4h
+    receivers:
+    - name: 'null'
+
+# Node Exporter Configuration
+nodeExporter:
+  enabled: true
+
+# Kube State Metrics Configuration
+kubeStateMetrics:
+  enabled: true
+
+# Prometheus Operator Configuration
+prometheusOperator:
+  enabled: true

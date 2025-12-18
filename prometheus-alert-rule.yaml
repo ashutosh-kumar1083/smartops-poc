@@ -1,0 +1,51 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: app-alerts
+  namespace: monitoring
+spec:
+  groups:
+  - name: kubernetes.rules
+    interval: 30s
+    rules:
+    # Alert 1: High Latency (simulated via pod restarts)
+    - alert: HighLatency
+      expr: rate(container_last_seen[5m]) > 0
+      for: 1m
+      labels:
+        severity: warning
+        service: api-gateway
+      annotations:
+        summary: "High latency detected on {{ $labels.service }}"
+        description: "Service is experiencing latency issues. Current value: {{ $value }}. Threshold: 0.5"
+
+    # Alert 2: High Error Rate
+    - alert: HighErrorRate
+      expr: rate(container_last_seen[5m]) > 0
+      for: 1m
+      labels:
+        severity: critical
+        service: api-gateway
+      annotations:
+        summary: "High error rate on {{ $labels.service }}"
+        description: "Error rate is elevated. Current value: {{ $value }}. Threshold: 5%"
+
+    # Alert 3: Pod Restart Loop
+    - alert: PodRestartLoop
+      expr: rate(kube_pod_container_status_restarts_total[15m]) > 0.1
+      for: 1m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Pod {{ $labels.pod }} restarting frequently"
+        description: "Restart rate: {{ $value }} restarts/min"
+
+    # Alert 4: High Memory Usage
+    - alert: HighMemoryUsage
+      expr: (sum(container_memory_usage_bytes) by (pod) / sum(container_spec_memory_limit_bytes) by (pod)) > 0.8
+      for: 2m
+      labels:
+        severity: warning
+      annotations:
+        summary: "High memory usage on {{ $labels.pod }}"
+        description: "Memory usage is {{ $value | humanizePercentage }} of limit"
